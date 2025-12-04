@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة المهام - ديناميكية المهام</title>
+<style>
+/* ==== نفس التنسيقات الموجودة بدون تغيير ==== */
+body { font-family: 'Arial', sans-serif; background-color: #A9D4D8; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; overflow: hidden; }
+.screen { display: flex; flex-direction: column; align-items: center; background-color: #F8F5E5; border: 5px solid #6B8E23; border-radius: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); width: 90%; max-width: 400px; padding: 40px 20px; box-sizing: border-box; text-align: center; position: absolute; transition: opacity 0.5s ease-in-out; opacity: 0; pointer-events: none; max-height: 90vh; overflow-y: auto; }
+.screen.active { opacity: 1; pointer-events: auto; }
+.main-text { color: #0056b3; font-weight: bold; font-size: 1.5em; margin-bottom: 20px; }
+.start-button { background-color: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 25px; cursor: pointer; font-size: 1.2em; margin-top: 20px; box-shadow: 0 3px #0056b3; transition: background-color 0.3s; }
+#screen1 { border: 5px solid #6B8E23; }
+.task-list { width: 90%; }
+.task-list div { display: flex; justify-content: flex-end; align-items: center; padding: 10px 0; border-bottom: 1px dashed #ccc; width: 100%; direction: rtl; }
+.task-list input[type="text"] { flex-grow: 1; border: none; background: transparent; font-size: 1.1em; text-align: right; padding: 5px; }
+#screen3 { border: 5px solid #6a5acd; }
+.task-group { width: 90%; margin-bottom: 30px; border: 1px dashed #ccc; padding: 15px; border-radius: 10px; }
+.main-task-input { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #6a5acd; border-radius: 5px; text-align: right; font-size: 1.2em; font-weight: bold; box-sizing: border-box; }
+.sub-steps-label { color: #333; font-size: 1em; font-weight: bold; text-align: right; margin-bottom: 5px; }
+.step-inputs input[type="text"] { width: 100%; padding: 10px; margin-bottom: 8px; border: none; border-bottom: 1px dashed #ccc; background: transparent; text-align: right; font-size: 1.1em; box-sizing: border-box; padding-right: 20px; }
+.start-now-button { background-color: #6a5acd; color: white; padding: 12px 30px; border: none; border-radius: 15px; cursor: pointer; font-size: 1.4em; margin-top: 30px; box-shadow: 0 4px #483d8b; }
+#screen4 .main-text { color: #228b22; }
+.priority-options { width: 80%; }
+.priority-options .priority-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 5px 10px; border: 1px solid #ccc; border-radius: 5px; background-color: #fff; cursor: grab; }
+.priority-options .priority-item input { border: none; background: transparent; width: 80%; text-align: right; font-size: 1.1em; }
+.next-button { background-color: #ff8c00; color: white; padding: 10px 30px; border: 4px solid #cc7000; border-radius: 25px; cursor: pointer; font-size: 1.2em; margin-top: 30px; box-shadow: 0 4px #cc7000; }
+#screen5 { border: 5px solid #FF8C00; }
+#timer-display { font-size: 4em; font-weight: bold; color: #d9534f; margin: 30px 0; padding: 10px 20px; border: 2px dashed #d9534f; border-radius: 10px; }
+.timer-action-button { background-color: #28a745; color: white; padding: 10px 25px; border: none; border-radius: 25px; cursor: pointer; font-size: 1.1em; margin-top: 15px; box-shadow: 0 3px #1e7e34; }
+#screen6 { border: 5px solid #704214; }
+#screen6 .main-text { color: #4b0082; font-size: 2em; margin-bottom: 40px; }
+.focus-detail { font-size: 1.4em; font-weight: bold; margin-bottom: 15px; display: flex; align-items: center; direction: rtl; }
+.focus-detail .icon { font-size: 1.2em; margin-left: 10px; color: #d9534f; }
+.focus-detail .time-icon { color: #007bff; }
+.focus-buttons { display: flex; justify-content: space-around; width: 80%; margin-top: 30px; }
+.focus-buttons .end-btn { background-color: #f0f0f0; color: #333; border: 1px solid #ccc; box-shadow: none; }
+.focus-buttons .start-time-btn { background-color: #5cb85c; color: white; box-shadow: 0 3px #449d44; }
+.focus-note { font-size: 0.9em; color: #666; margin-top: 10px; }
+.focus-star { font-size: 3em; color: gold; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<!-- ==== شاشة المهام الرئيسية ==== -->
+<div id="screen1" class="screen active">
+<h2 class="main-text">اكتب كل مهامك (الرئيسية)</h2>
+<div class="task-list" id="task-list">
+  <div><input type="text" class="task-input" placeholder="مهمة 1"></div>
+  <div><input type="text" class="task-input" placeholder="مهمة 2"></div>
+  <div><input type="text" class="task-input" placeholder="مهمة 3"></div>
+</div>
+<button class="start-button" onclick="addTask()">➕ إضافة مهمة</button>
+<button class="start-button" onclick="preparePriorities()">رتب المهام</button>
+</div>
+
+<!-- ==== شاشة الأولويات ==== -->
+<div id="screen4" class="screen">
+<h2 class="main-text">رتب المهام و ابدأ بخطوة</h2>
+<h3 class="main-text" style="color: #0056b3; font-size: 1.2em;">اختر أولوية المهمة واسحبها لإعادة الترتيب:</h3>
+<div class="priority-options" id="priority-options"></div>
+<button class="next-button" onclick="prepareSteps()">التالي</button>
+</div>
+
+<!-- ==== شاشة تقسيم الخطوات ==== -->
+<div id="screen3" class="screen">
+<h2 class="main-text">قسم المهام إلى خطوات صغيرة</h2>
+<div id="task-groups-container"></div>
+<button class="start-now-button" onclick="showScreen(6)">★ إبدأ الآن ★</button>
+<button class="start-button" style="margin-top: 10px; background-color: #808080; box-shadow: 0 3px #696969;" onclick="showScreen(1)">العودة للقائمة</button>
+</div>
+
+<!-- ==== شاشة وضع التركيز ==== -->
+<div id="screen6" class="screen">
+<h2 class="main-text">وضع التركيز</h2>
+<div class="focus-detail"><span class="icon">🚫</span><span>إيقاف المشتتات</span></div>
+<div class="focus-detail"><span class="icon time-icon">⏱️</span><span>15 دقائق لكل خطوة</span></div>
+<div class="focus-buttons">
+<button class="start-button start-time-btn" onclick="startTimer(15, 6); showScreen(5)">ابدأ الوقت</button>
+<button class="start-button end-btn" onclick="showScreen(1); resetTimer()">إنهاء</button>
+</div>
+<p class="focus-note">(في حال الانتهاء قبل الوقت)</p>
+<div class="focus-star">⭐</div>
+</div>
+
+<!-- ==== شاشة المؤقت ==== -->
+<div id="screen5" class="screen">
+<h2 class="main-text">وقت العمل: <span id="timer-duration">15</span> دقيقة</h2>
+<div id="timer-display">00:00</div>
+<button class="timer-action-button" onclick="pauseTimer()">إيقاف مؤقت</button>
+<button id="timer-return-btn" class="start-button" style="margin-top: 10px; background-color: #808080; box-shadow: 0 3px #696969;" onclick="showScreen(6); resetTimer()">العودة لوضع التركيز</button>
+</div>
+
+<script>
+// ==== التحكم بالشاشات ==== 
+function showScreen(screenNumber){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen'+screenNumber).classList.add('active');
+}
+
+// ==== إضافة مهمة جديدة ==== 
+function addTask(){
+  const list = document.getElementById('task-list');
+  const count = list.children.length + 1;
+  const div = document.createElement('div');
+  div.innerHTML = `<input type='text' class='task-input' placeholder='مهمة ${count}'>`;
+  list.appendChild(div);
+}
+
+// ==== تحضير الأولويات ==== 
+function preparePriorities(){
+  const tasks = Array.from(document.querySelectorAll('.task-input')).map(t => t.value || t.placeholder);
+  const container = document.getElementById('priority-options');
+  container.innerHTML = '';
+  tasks.forEach((task, index)=>{
+    const div = document.createElement('div');
+    div.className = 'priority-item';
+    div.draggable = true;
+    div.innerHTML = `<input type='text' value='${task}'>`;
+    container.appendChild(div);
+    div.addEventListener('dragstart', dragStart);
+    div.addEventListener('dragover', dragOver);
+    div.addEventListener('drop', dragDrop);
+  });
+  showScreen(4);
+}
+
+let dragged;
+function dragStart(e){ dragged = e.target; }
+function dragOver(e){ e.preventDefault(); }
+function dragDrop(e){
+  e.preventDefault();
+  if(e.target.classList.contains('priority-item')){
+    const container = dragged.parentNode;
+    let children = Array.from(container.children);
+    const draggedIndex = children.indexOf(dragged);
+    const dropIndex = children.indexOf(e.target);
+    if(draggedIndex < dropIndex){ container.insertBefore(dragged, e.target.nextSibling); }
+    else{ container.insertBefore(dragged, e.target); }
+  }
+}
+
+// ==== تحضير تقسيم الخطوات حسب الأولوية ==== 
+function prepareSteps(){
+  const tasks = Array.from(document.querySelectorAll('#priority-options .priority-item input')).map(i=>i.value);
+  const container = document.getElementById('task-groups-container');
+  container.innerHTML = '';
+  tasks.forEach((task,index)=>{
+    const div = document.createElement('div');
+    div.className = 'task-group';
+    div.innerHTML = `<input type='text' class='main-task-input' value='${task}'>
+                     <p class='sub-steps-label'>خطوات التنفيذ:</p>
+                     <div class='step-inputs'>
+                       <input type='text' class='sub-task-input' placeholder='خطوة 1'>
+                       <input type='text' class='sub-task-input' placeholder='خطوة 2'>
+                       <input type='text' class='sub-task-input' placeholder='خطوة 3'>
+                     </div>`;
+    container.appendChild(div);
+  });
+  showScreen(3);
+}
+
+// ==== المؤقت ==== 
+let countdown; const initialTime = 15*60; let timeRemaining = initialTime; const timerDisplay = document.getElementById('timer-display'); let isPaused=false;
+function displayTime(seconds){ const m=Math.floor(seconds/60); const s=seconds%60; timerDisplay.textContent = `${m<10?'0':''}${m}:${s<10?'0':''}${s}`; }
+function startTimer(minutes,returnScreen){ clearInterval(countdown); if(!isPaused) timeRemaining=minutes*60; isPaused=false;
+const returnButton=document.getElementById('timer-return-btn'); returnButton.textContent=returnScreen===3?'العودة لتقسيم المهام':'العودة لوضع التركيز'; returnButton.onclick=()=>{showScreen(returnScreen); resetTimer();};
+document.getElementById('timer-duration').textContent=minutes; displayTime(timeRemaining);
+countdown=setInterval(()=>{ timeRemaining--; displayTime(timeRemaining); if(timeRemaining<=0){clearInterval(countdown); timerDisplay.textContent="انتهى الوقت!";} },1000);}
+function pauseTimer(){ clearInterval(countdown); isPaused=true; }
+function resetTimer(){ clearInterval(countdown); timeRemaining=initialTime; displayTime(timeRemaining); isPaused=false; }
+window.onload = ()=>showScreen(1);
+</script>
+</body>
+</html>
