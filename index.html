@@ -3,174 +3,828 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>إدارة المهام - ديناميكية المهام</title>
+<title>منظم المهام</title>
+
+<!-- أيقونة التبويب (اللوقو في الشريط) -->
+<link rel="icon" type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%234f9cf9'/%3E%3Cstop offset='1' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3Cpath d='M45 23L29 39l-8-8' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
 <style>
-/* ==== نفس التنسيقات الموجودة بدون تغيير ==== */
-body { font-family: 'Arial', sans-serif; background-color: #A9D4D8; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; overflow: hidden; }
-.screen { display: flex; flex-direction: column; align-items: center; background-color: #F8F5E5; border: 5px solid #6B8E23; border-radius: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); width: 90%; max-width: 400px; padding: 40px 20px; box-sizing: border-box; text-align: center; position: absolute; transition: opacity 0.5s ease-in-out; opacity: 0; pointer-events: none; max-height: 90vh; overflow-y: auto; }
-.screen.active { opacity: 1; pointer-events: auto; }
-.main-text { color: #0056b3; font-weight: bold; font-size: 1.5em; margin-bottom: 20px; }
-.start-button { background-color: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 25px; cursor: pointer; font-size: 1.2em; margin-top: 20px; box-shadow: 0 3px #0056b3; transition: background-color 0.3s; }
-#screen1 { border: 5px solid #6B8E23; }
-.task-list { width: 90%; }
-.task-list div { display: flex; justify-content: flex-end; align-items: center; padding: 10px 0; border-bottom: 1px dashed #ccc; width: 100%; direction: rtl; }
-.task-list input[type="text"] { flex-grow: 1; border: none; background: transparent; font-size: 1.1em; text-align: right; padding: 5px; }
-#screen3 { border: 5px solid #6a5acd; }
-.task-group { width: 90%; margin-bottom: 30px; border: 1px dashed #ccc; padding: 15px; border-radius: 10px; }
-.main-task-input { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #6a5acd; border-radius: 5px; text-align: right; font-size: 1.2em; font-weight: bold; box-sizing: border-box; }
-.sub-steps-label { color: #333; font-size: 1em; font-weight: bold; text-align: right; margin-bottom: 5px; }
-.step-inputs input[type="text"] { width: 100%; padding: 10px; margin-bottom: 8px; border: none; border-bottom: 1px dashed #ccc; background: transparent; text-align: right; font-size: 1.1em; box-sizing: border-box; padding-right: 20px; }
-.start-now-button { background-color: #6a5acd; color: white; padding: 12px 30px; border: none; border-radius: 15px; cursor: pointer; font-size: 1.4em; margin-top: 30px; box-shadow: 0 4px #483d8b; }
-#screen4 .main-text { color: #228b22; }
-.priority-options { width: 80%; }
-.priority-options .priority-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 5px 10px; border: 1px solid #ccc; border-radius: 5px; background-color: #fff; cursor: grab; }
-.priority-options .priority-item input { border: none; background: transparent; width: 80%; text-align: right; font-size: 1.1em; }
-.next-button { background-color: #ff8c00; color: white; padding: 10px 30px; border: 4px solid #cc7000; border-radius: 25px; cursor: pointer; font-size: 1.2em; margin-top: 30px; box-shadow: 0 4px #cc7000; }
-#screen5 { border: 5px solid #FF8C00; }
-#timer-display { font-size: 4em; font-weight: bold; color: #d9534f; margin: 30px 0; padding: 10px 20px; border: 2px dashed #d9534f; border-radius: 10px; }
-.timer-action-button { background-color: #28a745; color: white; padding: 10px 25px; border: none; border-radius: 25px; cursor: pointer; font-size: 1.1em; margin-top: 15px; box-shadow: 0 3px #1e7e34; }
-#screen6 { border: 5px solid #704214; }
-#screen6 .main-text { color: #4b0082; font-size: 2em; margin-bottom: 40px; }
-.focus-detail { font-size: 1.4em; font-weight: bold; margin-bottom: 15px; display: flex; align-items: center; direction: rtl; }
-.focus-detail .icon { font-size: 1.2em; margin-left: 10px; color: #d9534f; }
-.focus-detail .time-icon { color: #007bff; }
-.focus-buttons { display: flex; justify-content: space-around; width: 80%; margin-top: 30px; }
-.focus-buttons .end-btn { background-color: #f0f0f0; color: #333; border: 1px solid #ccc; box-shadow: none; }
-.focus-buttons .start-time-btn { background-color: #5cb85c; color: white; box-shadow: 0 3px #449d44; }
-.focus-note { font-size: 0.9em; color: #666; margin-top: 10px; }
-.focus-star { font-size: 3em; color: gold; margin-top: 20px; }
+/* ==== الخلفية العامة مع أشكال خفيفة ==== */
+body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+/* طبقة الأشكال في الخلفية */
+.bg-decor {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+}
+.bg-circle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.26);
+    filter: blur(3px);
+}
+.bg-circle.c1 {
+    width: 220px;
+    height: 220px;
+    top: -60px;
+    right: -40px;
+}
+.bg-circle.c2 {
+    width: 260px;
+    height: 260px;
+    bottom: -80px;
+    left: -60px;
+}
+.bg-circle.c3 {
+    width: 170px;
+    height: 170px;
+    top: 30%;
+    left: 8%;
+}
+.bg-circle.c4 {
+    width: 150px;
+    height: 150px;
+    bottom: 18%;
+    right: 12%;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+/* ==== لوقو الموقع داخل الصفحة (ثابت) ==== */
+.app-logo {
+    position: fixed;
+    top: 16px;
+    inset-inline: 0;
+    display: flex;
+    justify-content: center;
+    z-index: 3;
+    pointer-events: none;
+}
+.app-logo-inner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(248, 250, 252, 0.9);
+    border-radius: 999px;
+    padding: 6px 14px 6px 18px;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+    border: 1px solid rgba(148, 163, 184, 0.6);
+}
+.logo-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 20%, #ffffff, #3B82F6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 1.1em;
+    box-shadow: 0 3px 6px rgba(37, 99, 235, 0.5);
+}
+.logo-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    pointer-events: auto;
+}
+.logo-title {
+    font-size: 0.95em;
+    font-weight: 700;
+    color: #0F172A;
+}
+.logo-subtitle {
+    font-size: 0.75em;
+    color: #64748B;
+}
+
+/* ==== الشاشات ==== */
+.screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: #FDFDFE;
+    border: 4px solid #3B82F6;
+    border-radius: 22px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.25);
+    width: 90%;
+    max-width: 400px;
+    padding: 46px 22px 30px;
+    box-sizing: border-box;
+    text-align: center;
+    position: absolute;
+    transition: opacity 0.4s ease-in-out;
+    opacity: 0;
+    pointer-events: none;
+    max-height: 90vh;
+    overflow-y: auto;
+    z-index: 1;
+}
+.screen.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+.main-text {
+    color: #1E3A8A;
+    font-weight: bold;
+    font-size: 1.4em;
+    margin-bottom: 18px;
+}
+
+/* ==== أزرار عامة + حركة ==== */
+.start-button,
+.add-field-button,
+.timer-action-button,
+.delete-button {
+    transition: background-color 0.2s, transform 0.1s, box-shadow 0.1s, opacity 0.2s;
+}
+.start-button:hover,
+.add-field-button:hover,
+.timer-action-button:hover {
+    transform: translateY(-1px) scale(1.02);
+    opacity: 0.95;
+}
+.start-button:active,
+.add-field-button:active,
+.timer-action-button:active {
+    transform: translateY(1px) scale(0.97);
+}
+
+/* الزر الأساسي */
+.start-button {
+    background-color: #3B82F6;
+    color: white;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 1.05em;
+    margin-top: 18px;
+    box-shadow: 0 3px 0 #1D4ED8;
+}
+
+/* كل حقول النص يكون لونها أسود */
+input[type="text"] {
+    color: #000;
+}
+
+/* ==== زر الحذف ==== */
+.delete-button {
+    background-color: #FCE7F3;
+    border: 1px solid #F9A8D4;
+    color: #BE185D;
+    font-weight: bold;
+    cursor: pointer;
+    margin-left: 5px;
+    font-size: 0.95em;
+    padding: 0;
+    line-height: 1;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.delete-button:hover {
+    background-color: #F9A8D4;
+}
+
+/* ==== الحاويات العامة ==== */
+.task-list div,
+.priority-item,
+.step-input-wrapper {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.task-list div {
+    border-bottom: 1px dashed #CBD5E1;
+    padding: 10px 0;
+}
+.task-list input[type="text"] {
+    flex-grow: 1;
+    border: none;
+    background: transparent;
+    font-size: 1.05em;
+    text-align: right;
+    padding: 5px;
+}
+
+/* ==== Placeholder ==== */
+input::placeholder {
+    color: rgba(100, 116, 139, 0.8);
+    opacity: 1;
+}
+
+/* ==== الشاشة 3 ==== */
+#screen3 {
+    border-color: #6366F1;
+    width: 95%;
+    max-width: 450px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+#screen3::-webkit-scrollbar {
+    display: none;
+}
+.task-group {
+    width: 95%;
+    margin-bottom: 22px;
+    border: 1px solid #CBD5E1;
+    padding: 18px 20px;
+    border-radius: 14px;
+    position: relative;
+    box-sizing: border-box;
+    background-color: #F9FAFB;
+}
+.main-task-input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 12px;
+    border: 1px solid #6366F1;
+    border-radius: 6px;
+    text-align: right;
+    font-size: 1.1em;
+    font-weight: bold;
+    box-sizing: border-box;
+    background-color: #FFFFFF;
+}
+.sub-steps-label {
+    color: #334155;
+    font-size: 0.95em;
+    font-weight: bold;
+    text-align: right;
+    margin-bottom: 5px;
+}
+.step-inputs {
+    width: 100%;
+}
+.step-input-wrapper {
+    margin-bottom: 8px;
+    border-bottom: 1px dashed #E2E8F0;
+    padding-bottom: 5px;
+}
+.step-inputs input[type="text"] {
+    width: 90%;
+    padding: 8px 0;
+    border: none;
+    background: transparent;
+    text-align: right;
+    font-size: 1.02em;
+    box-sizing: border-box;
+}
+
+/* زر إضافة حقل/خطوة */
+.add-field-button {
+    background-color: #22C55E;
+    color: white;
+    padding: 6px 14px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.9em;
+    margin-top: 10px;
+    box-shadow: 0 2px 0 #15803D;
+}
+
+/* زر بدء الآن */
+.start-now-button {
+    background-color: #6366F1;
+    color: white;
+    padding: 11px 26px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 1.2em;
+    margin-top: 24px;
+    box-shadow: 0 3px 0 #4F46E5;
+}
+
+/* ==== الشاشة 4 ==== */
+#screen4 .main-text {
+    color: #15803D;
+}
+.priority-options {
+    width: 85%;
+}
+.priority-options .priority-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 6px 10px;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    background-color: #FFFFFF;
+    cursor: grab;
+}
+.priority-options .priority-item input {
+    border: none;
+    background-color: #fff;
+    width: 80%;
+    text-align: right;
+    font-size: 1.02em;
+}
+.next-button {
+    background-color: #F97316;
+    color: white;
+    padding: 10px 30px;
+    border: 3px solid #EA580C;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 1.05em;
+    margin-top: 26px;
+    box-shadow: 0 3px 0 #C2410C;
+}
+
+/* ==== المؤقت ==== */
+#screen5 {
+    border-color: #F97316;
+}
+#timer-display {
+    font-size: 3.2em;
+    font-weight: bold;
+    color: #DC2626;
+    margin: 26px 0;
+    padding: 10px 18px;
+    border: 2px dashed #F97316;
+    border-radius: 12px;
+}
+.timer-action-button {
+    background-color: #22C55E;
+    color: white;
+    padding: 8px 22px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 1em;
+    margin-top: 12px;
+    box-shadow: 0 2px 0 #15803D;
+}
+
+/* ==== وضع التركيز ==== */
+#screen6 {
+    border-color: #4B5563;
+}
+#screen6 .main-text {
+    color: #111827;
+    font-size: 1.8em;
+    margin-bottom: 30px;
+}
+.focus-detail {
+    font-size: 1.2em;
+    font-weight: bold;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    direction: rtl;
+}
+.focus-detail .icon {
+    font-size: 1.2em;
+    margin-left: 10px;
+    color: #DC2626;
+}
+.focus-detail .time-icon {
+    color: #2563EB;
+}
+.focus-buttons {
+    display: flex;
+    justify-content: space-around;
+    width: 85%;
+    margin-top: 26px;
+}
+.focus-buttons .end-btn {
+    background-color: #E5E7EB;
+    color: #111827;
+    border: 1px solid #D1D5DB;
+    box-shadow: none;
+}
+.focus-buttons .start-time-btn {
+    background-color: #22C55E;
+    color: white;
+    box-shadow: 0 3px 0 #15803D;
+}
+.focus-note {
+    font-size: 0.9em;
+    color: #6B7280;
+    margin-top: 10px;
+}
+.focus-star {
+    font-size: 2.8em;
+    color: #FBBF24;
+    margin-top: 18px;
+}
 </style>
 </head>
 <body>
 
-<!-- ==== شاشة المهام الرئيسية ==== -->
+<!-- أشكال الخلفية -->
+<div class="bg-decor">
+    <div class="bg-circle c1"></div>
+    <div class="bg-circle c2"></div>
+    <div class="bg-circle c3"></div>
+    <div class="bg-circle c4"></div>
+</div>
+
+<!-- لوقو الموقع -->
+<div class="app-logo">
+    <div class="app-logo-inner">
+        <div class="logo-icon">✓</div>
+        <div class="logo-text">
+            <span class="logo-title">منظم المهام</span>
+            <span class="logo-subtitle">قسم مهامك.. وركز على خطوة</span>
+        </div>
+    </div>
+</div>
+
+<!-- صوت أزرار الانتقال (غيّر src لملفك لو حبيت) -->
+<audio id="nav-sound">
+    <source src="click.mp3" type="audio/mpeg">
+    <!-- ضع ملفك في نفس المجلد باسم click.mp3 أو عدل المسار -->
+</audio>
+
+<!-- ==================== الشاشة 1 ==================== -->
 <div id="screen1" class="screen active">
-<h2 class="main-text">اكتب كل مهامك (الرئيسية)</h2>
-<div class="task-list" id="task-list">
-  <div><input type="text" class="task-input" placeholder="مهمة 1"></div>
-  <div><input type="text" class="task-input" placeholder="مهمة 2"></div>
-  <div><input type="text" class="task-input" placeholder="مهمة 3"></div>
-</div>
-<button class="start-button" onclick="addTask()">➕ إضافة مهمة</button>
-<button class="start-button" onclick="preparePriorities()">رتب المهام</button>
+    <h2 class="main-text">اكتب كل مهامك (الرئيسية)</h2>
+
+    <div class="task-list" id="task-list"></div>
+
+    <button class="add-field-button" onclick="addTask()">➕ إضافة مهمة</button>
+    <button class="start-button" onclick="playNavSound(); preparePriorities()">رتب المهام</button>
 </div>
 
-<!-- ==== شاشة الأولويات ==== -->
+<!-- ==================== الشاشة 4 ==================== -->
 <div id="screen4" class="screen">
-<h2 class="main-text">رتب المهام و ابدأ بخطوة</h2>
-<h3 class="main-text" style="color: #0056b3; font-size: 1.2em;">اختر أولوية المهمة واسحبها لإعادة الترتيب:</h3>
-<div class="priority-options" id="priority-options"></div>
-<button class="next-button" onclick="prepareSteps()">التالي</button>
+    <h2 class="main-text">رتب المهام و ابدأ بخطوة</h2>
+    <h3 class="main-text" style="color:#1D4ED8;font-size:1.1em;">اختر أولوية المهمة واسحبها لإعادة الترتيب:</h3>
+
+    <div class="priority-options" id="priority-options"></div>
+
+    <button class="add-field-button" onclick="addPriorityInput()">➕ إضافة حقل</button>
+    <button class="next-button" onclick="playNavSound(); prepareSteps()">التالي</button>
 </div>
 
-<!-- ==== شاشة تقسيم الخطوات ==== -->
+<!-- ==================== الشاشة 3 ==================== -->
 <div id="screen3" class="screen">
-<h2 class="main-text">قسم المهام إلى خطوات صغيرة</h2>
-<div id="task-groups-container"></div>
-<button class="start-now-button" onclick="showScreen(6)">★ إبدأ الآن ★</button>
-<button class="start-button" style="margin-top: 10px; background-color: #808080; box-shadow: 0 3px #696969;" onclick="showScreen(1)">العودة للقائمة</button>
+    <h2 class="main-text">قسم المهام إلى خطوات صغيرة</h2>
+
+    <div id="task-groups-container"></div>
+
+    <button class="add-field-button" onclick="addNewTaskGroup()">➕ إضافة مجموعة مهام</button>
+    <button class="start-now-button" onclick="playNavSound(); showScreen(6)">★ إبدأ الآن ★</button>
+
+    <button class="start-button" style="margin-top:10px;background-color:#6B7280;box-shadow:0 3px 0 #4B5563;"
+            onclick="playNavSound(); showScreen(1)">العودة للقائمة</button>
 </div>
 
-<!-- ==== شاشة وضع التركيز ==== -->
+<!-- ==================== وضع التركيز ==================== -->
 <div id="screen6" class="screen">
-<h2 class="main-text">وضع التركيز</h2>
-<div class="focus-detail"><span class="icon">🚫</span><span>إيقاف المشتتات</span></div>
-<div class="focus-detail"><span class="icon time-icon">⏱️</span><span>15 دقائق لكل خطوة</span></div>
-<div class="focus-buttons">
-<button class="start-button start-time-btn" onclick="startTimer(15, 6); showScreen(5)">ابدأ الوقت</button>
-<button class="start-button end-btn" onclick="showScreen(1); resetTimer()">إنهاء</button>
-</div>
-<p class="focus-note">(في حال الانتهاء قبل الوقت)</p>
-<div class="focus-star">⭐</div>
+    <h2 class="main-text">وضع التركيز</h2>
+
+    <div class="focus-detail"><span class="icon">🚫</span><span>إيقاف المشتتات</span></div>
+    <div class="focus-detail"><span class="icon time-icon">⏱️</span><span>15 دقائق لكل خطوة</span></div>
+
+    <div class="focus-buttons">
+        <button class="start-button start-time-btn"
+                onclick="playNavSound(); startTimer(15, 6); showScreen(5);">ابدأ الوقت</button>
+        <button class="start-button end-btn" onclick="playNavSound(); resetApp()">إنهاء</button>
+    </div>
+
+    <p class="focus-note">(في حال الانتهاء قبل الوقت)</p>
+    <div class="focus-star">⭐</div>
 </div>
 
-<!-- ==== شاشة المؤقت ==== -->
+<!-- ==================== المؤقّت ==================== -->
 <div id="screen5" class="screen">
-<h2 class="main-text">وقت العمل: <span id="timer-duration">15</span> دقيقة</h2>
-<div id="timer-display">00:00</div>
-<button class="timer-action-button" onclick="pauseTimer()">إيقاف مؤقت</button>
-<button id="timer-return-btn" class="start-button" style="margin-top: 10px; background-color: #808080; box-shadow: 0 3px #696969;" onclick="showScreen(6); resetTimer()">العودة لوضع التركيز</button>
+    <h2 class="main-text">وقت العمل: <span id="timer-duration">15</span> دقيقة</h2>
+    <div id="timer-display">00:00</div>
+
+    <button class="timer-action-button" onclick="pauseTimer()">إيقاف مؤقت</button>
+    <button id="timer-return-btn"
+            class="start-button"
+            style="margin-top:10px;background-color:#6B7280;box-shadow:0 3px 0 #4B5563;"
+            onclick="playNavSound(); showScreen(6); resetTimer();">العودة لوضع التركيز</button>
 </div>
 
 <script>
-// ==== التحكم بالشاشات ==== 
-function showScreen(screenNumber){
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen'+screenNumber).classList.add('active');
+/* ===== صوت أزرار الانتقال ===== */
+function playNavSound() {
+    var audio = document.getElementById('nav-sound');
+    if (!audio) return;
+    try {
+        audio.currentTime = 0;
+        audio.play().catch(function () { /* بعض المتصفحات قد تمنع التشغيل أول مرة */ });
+    } catch (e) {}
 }
 
-// ==== إضافة مهمة جديدة ==== 
-function addTask(){
-  const list = document.getElementById('task-list');
-  const count = list.children.length + 1;
-  const div = document.createElement('div');
-  div.innerHTML = `<input type='text' class='task-input' placeholder='مهمة ${count}'>`;
-  list.appendChild(div);
+/* ======================== التحكم بالشاشات ======================== */
+function showScreen(screenNumber) {
+    var screens = document.querySelectorAll('.screen');
+    for (var i = 0; i < screens.length; i++) {
+        screens[i].classList.remove('active');
+    }
+    document.getElementById('screen' + screenNumber).classList.add('active');
 }
 
-// ==== تحضير الأولويات ==== 
-function preparePriorities(){
-  const tasks = Array.from(document.querySelectorAll('.task-input')).map(t => t.value || t.placeholder);
-  const container = document.getElementById('priority-options');
-  container.innerHTML = '';
-  tasks.forEach((task, index)=>{
-    const div = document.createElement('div');
+/* ======================== حذف العناصر ======================== */
+function deleteItem(btn) {
+    var parent =
+        btn.closest(".step-input-wrapper") ||
+        btn.closest(".task-group") ||
+        btn.closest(".priority-item") ||
+        btn.closest(".task-list > div");
+
+    if (parent) parent.remove();
+}
+
+/* ======================== شاشة 1: إضافة مهمة ======================== */
+function addTask() {
+    var list = document.getElementById('task-list');
+    var count = list.children.length + 1;
+
+    var div = document.createElement('div');
+
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'task-input';
+    input.placeholder = 'مهمة ' + count;
+
+    var del = document.createElement('button');
+    del.className = 'delete-button';
+    del.textContent = '🗑';
+    del.onclick = function () { deleteItem(del); };
+
+    div.appendChild(input);
+    div.appendChild(del);
+    list.appendChild(div);
+}
+
+/* ======================== شاشة 4: إضافة أولوية ======================== */
+function addPriorityInput(value) {
+    var container = document.getElementById('priority-options');
+    var div = document.createElement('div');
     div.className = 'priority-item';
     div.draggable = true;
-    div.innerHTML = `<input type='text' value='${task}'>`;
+
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'priority-input';
+
+    if (value) {
+        input.value = value;
+        input.placeholder = 'أولوية';
+    } else {
+        input.placeholder = 'أولوية جديدة';
+    }
+
+    var del = document.createElement('button');
+    del.className = 'delete-button';
+    del.textContent = '🗑';
+    del.onclick = function () { deleteItem(del); };
+
+    div.appendChild(input);
+    div.appendChild(del);
+
+    div.addEventListener("dragstart", dragStart);
+    div.addEventListener("dragend", dragEnd);
+    div.addEventListener("dragover", dragOver);
+    div.addEventListener("drop", dragDrop);
+    div.addEventListener("dragenter", dragEnter);
+    div.addEventListener("dragleave", dragLeave);
+
     container.appendChild(div);
-    div.addEventListener('dragstart', dragStart);
-    div.addEventListener('dragover', dragOver);
-    div.addEventListener('drop', dragDrop);
-  });
-  showScreen(4);
 }
 
-let dragged;
-function dragStart(e){ dragged = e.target; }
-function dragOver(e){ e.preventDefault(); }
-function dragDrop(e){
-  e.preventDefault();
-  if(e.target.classList.contains('priority-item')){
-    const container = dragged.parentNode;
-    let children = Array.from(container.children);
-    const draggedIndex = children.indexOf(dragged);
-    const dropIndex = children.indexOf(e.target);
-    if(draggedIndex < dropIndex){ container.insertBefore(dragged, e.target.nextSibling); }
-    else{ container.insertBefore(dragged, e.target); }
-  }
+/* ======================== شاشة 3: إضافة خطوة فرعية ======================== */
+function addSubStep(btn) {
+    var container = btn.previousElementSibling;
+    var count = container.children.length + 1;
+
+    var wrap = document.createElement("div");
+    wrap.className = "step-input-wrapper";
+
+    var input = document.createElement("input");
+    input.type = "text";
+    input.className = "sub-task-input";
+    input.placeholder = "خطوة " + count;
+
+    var del = document.createElement("button");
+    del.className = "delete-button";
+    del.textContent = "🗑";
+    del.onclick = function () { deleteItem(del); };
+
+    wrap.appendChild(input);
+    wrap.appendChild(del);
+    container.appendChild(wrap);
 }
 
-// ==== تحضير تقسيم الخطوات حسب الأولوية ==== 
-function prepareSteps(){
-  const tasks = Array.from(document.querySelectorAll('#priority-options .priority-item input')).map(i=>i.value);
-  const container = document.getElementById('task-groups-container');
-  container.innerHTML = '';
-  tasks.forEach((task,index)=>{
-    const div = document.createElement('div');
-    div.className = 'task-group';
-    div.innerHTML = `<input type='text' class='main-task-input' value='${task}'>
-                     <p class='sub-steps-label'>خطوات التنفيذ:</p>
-                     <div class='step-inputs'>
-                       <input type='text' class='sub-task-input' placeholder='خطوة 1'>
-                       <input type='text' class='sub-task-input' placeholder='خطوة 2'>
-                       <input type='text' class='sub-task-input' placeholder='خطوة 3'>
-                     </div>`;
+/* ======================== شاشة 3: إضافة مجموعة مهام ======================== */
+function addNewTaskGroup(title) {
+    if (!title) title = "مهمة رئيسية";
+
+    var container = document.getElementById("task-groups-container");
+
+    var div = document.createElement("div");
+    div.className = "task-group";
+
+    var input = document.createElement("input");
+    input.type = "text";
+    input.className = "main-task-input";
+    input.value = title;
+
+    var delMain = document.createElement("button");
+    delMain.className = "delete-button";
+    delMain.textContent = "🗑";
+    delMain.style.position = "absolute";
+    delMain.style.top = "10px";
+    delMain.style.left = "10px";
+    delMain.style.fontSize = "1.1em";
+    delMain.onclick = function () { deleteItem(delMain); };
+
+    var label = document.createElement("p");
+    label.className = "sub-steps-label";
+    label.textContent = "خطوات التنفيذ:";
+
+    var stepsDiv = document.createElement("div");
+    stepsDiv.className = "step-inputs";
+
+    var addStepBtn = document.createElement("button");
+    addStepBtn.className = "add-field-button";
+    addStepBtn.textContent = "➕ إضافة خطوة";
+    addStepBtn.onclick = function () { addSubStep(addStepBtn); };
+
+    div.appendChild(input);
+    div.appendChild(delMain);
+    div.appendChild(label);
+    div.appendChild(stepsDiv);
+    div.appendChild(addStepBtn);
+
     container.appendChild(div);
-  });
-  showScreen(3);
 }
 
-// ==== المؤقت ==== 
-let countdown; const initialTime = 15*60; let timeRemaining = initialTime; const timerDisplay = document.getElementById('timer-display'); let isPaused=false;
-function displayTime(seconds){ const m=Math.floor(seconds/60); const s=seconds%60; timerDisplay.textContent = `${m<10?'0':''}${m}:${s<10?'0':''}${s}`; }
-function startTimer(minutes,returnScreen){ clearInterval(countdown); if(!isPaused) timeRemaining=minutes*60; isPaused=false;
-const returnButton=document.getElementById('timer-return-btn'); returnButton.textContent=returnScreen===3?'العودة لتقسيم المهام':'العودة لوضع التركيز'; returnButton.onclick=()=>{showScreen(returnScreen); resetTimer();};
-document.getElementById('timer-duration').textContent=minutes; displayTime(timeRemaining);
-countdown=setInterval(()=>{ timeRemaining--; displayTime(timeRemaining); if(timeRemaining<=0){clearInterval(countdown); timerDisplay.textContent="انتهى الوقت!";} },1000);}
-function pauseTimer(){ clearInterval(countdown); isPaused=true; }
-function resetTimer(){ clearInterval(countdown); timeRemaining=initialTime; displayTime(timeRemaining); isPaused=false; }
-window.onload = ()=>showScreen(1);
+/* ======================== نقل مهام الصفحة 1 إلى 4 ======================== */
+function preparePriorities() {
+    var inputs = document.querySelectorAll("#task-list .task-input");
+    var tasks = [];
+
+    for (var i = 0; i < inputs.length; i++) {
+        var v = inputs[i].value.trim();
+        if (!v) v = inputs[i].placeholder;
+        if (v) tasks.push(v);
+    }
+
+    var container = document.getElementById("priority-options");
+    container.innerHTML = "";
+
+    for (var j = 0; j < tasks.length; j++) {
+        addPriorityInput(tasks[j]);
+    }
+
+    showScreen(4);
+}
+
+/* ======================== السحب والإفلات ======================== */
+var dragged = null;
+
+function dragStart(e) {
+    dragged = e.target.closest(".priority-item");
+    if (dragged) dragged.style.opacity = "0.4";
+}
+function dragEnd() {
+    if (dragged) dragged.style.opacity = "1";
+}
+function dragOver(e) {
+    e.preventDefault();
+}
+function dragEnter(e) {
+    var item = e.target.closest(".priority-item");
+    if (item) item.style.borderTop = "2px solid #3B82F6";
+}
+function dragLeave(e) {
+    var item = e.target.closest(".priority-item");
+    if (item) item.style.borderTop = "none";
+}
+function dragDrop(e) {
+    var target = e.target.closest(".priority-item");
+
+    if (target && dragged && dragged !== target) {
+        var container = target.parentNode;
+        container.insertBefore(dragged, target);
+    }
+
+    var items = document.querySelectorAll(".priority-item");
+    for (var i = 0; i < items.length; i++) items[i].style.borderTop = "none";
+
+    if (dragged) dragged.style.opacity = "1";
+}
+
+/* ======================== نقل الأولويات للصفحة 3 ======================== */
+function prepareSteps() {
+    var inputs = document.querySelectorAll("#priority-options .priority-input");
+    var tasks = [];
+
+    for (var i = 0; i < inputs.length; i++) {
+        var v = inputs[i].value.trim();
+        if (v) tasks.push(v);
+    }
+
+    var container = document.getElementById("task-groups-container");
+    container.innerHTML = "";
+
+    for (var j = 0; j < tasks.length; j++) {
+        addNewTaskGroup(tasks[j]);
+    }
+
+    showScreen(3);
+}
+
+/* ======================== المؤقت ======================== */
+var countdown = null;
+var initialTime = 15 * 60;
+var timeRemaining = initialTime;
+var isPaused = false;
+
+function displayTime(sec) {
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    if (m < 10) m = "0" + m;
+    if (s < 10) s = "0" + s;
+    document.getElementById("timer-display").textContent = m + ":" + s;
+}
+
+function startTimer(minutes, returnScreen) {
+    clearInterval(countdown);
+
+    if (!isPaused) timeRemaining = minutes * 60;
+
+    isPaused = false;
+
+    document.getElementById("timer-duration").textContent = minutes;
+
+    countdown = setInterval(function () {
+        timeRemaining--;
+        displayTime(timeRemaining);
+
+        if (timeRemaining <= 0) {
+            clearInterval(countdown);
+            document.getElementById("timer-display").textContent = "انتهى الوقت!";
+        }
+    }, 1000);
+}
+
+function pauseTimer() {
+    clearInterval(countdown);
+    isPaused = true;
+}
+
+function resetTimer() {
+    clearInterval(countdown);
+    timeRemaining = initialTime;
+    isPaused = false;
+    displayTime(initialTime);
+}
+
+/* ======================== إعادة تشغيل التطبيق ======================== */
+function resetApp() {
+    document.getElementById('task-list').innerHTML = '';
+    document.getElementById('priority-options').innerHTML = '';
+    document.getElementById('task-groups-container').innerHTML = '';
+
+    clearInterval(countdown);
+    isPaused = false;
+    timeRemaining = initialTime;
+    document.getElementById("timer-duration").textContent = 15;
+    displayTime(initialTime);
+
+    dragged = null;
+
+    showScreen(1);
+}
+
+/* ======================== تحميل الصفحة ======================== */
+window.onload = function () {
+    showScreen(1);
+    displayTime(initialTime);
+};
 </script>
+
 </body>
 </html>
